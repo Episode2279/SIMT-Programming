@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Relocatable wrapper (this copy lives inside the project): find the suite from this file.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+export VERILATOR_ROOT="$root/share/verilator"
+exec "$root/libexec/verilator_bin" "$@"
