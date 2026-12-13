@@ -26,7 +26,7 @@ toolchain/simtpy examples/python/hardware_ops.py
 3. `OpSigmoid.sv`：浮点 → 定点 → 分段线性 → 浮点。对照 [python/simtlab/ops.py](../../python/simtlab/ops.py)
    里的 `sigmoid_plan`，两边的每个常数应该一一对应。
 
-再读接线的三处（都以 `SIMT-LAB:` 注释标出，全部改动在 [rtl/simt-lab.patch](../../rtl/simt-lab.patch)）：
+再读接线的三处（都以 `SIMT-LAB:` 注释标出，`grep -rn 'SIMT-LAB:' rtl` 可以全部列出）：
 
 | 位置 | 做什么 |
 | --- | --- |

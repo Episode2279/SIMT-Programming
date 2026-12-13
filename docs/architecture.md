@@ -6,7 +6,7 @@
 ## 1. 硬件：SIMT 核
 
 顶层模块是 `Gpu_partitionedCore`（[rtl/GPU-RTL/GpuPartitionedCore.sv](../rtl/GPU-RTL/GpuPartitionedCore.sv)），
-上游的详细说明在 [rtl/GPU-RTL/README.md](../rtl/GPU-RTL/README.md)。做实验需要的概念只有这几个：
+核本身的详细说明在 [rtl/GPU-RTL/README.md](../rtl/GPU-RTL/README.md)。做实验需要的概念只有这几个：
 
 | 名词 | 含义 | 默认配置 p4n16 |
 | --- | --- | --- |

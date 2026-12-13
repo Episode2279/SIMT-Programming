@@ -134,7 +134,7 @@ print(model.report())                                    # 每层多少周期
 ## 目录
 
 ```text
-rtl/            SIMT 核的 RTL（从源项目拷贝）；rtl/ops/ 是硬件算子；rtl/simt-lab.patch 是对上游文件的全部改动
+rtl/            SIMT 核的 RTL（从源项目拷贝）；rtl/ops/ 是硬件算子，接线处在源码里以 `SIMT-LAB:` 注释标出
 device/         把 Verilator 模型包成"设备"：内存、复位、运行、统计、波形（C 接口 simt_device.h）
 runtime/device/ 跑在核上的代码：crt0.S、simt.h（裸机接口）、simt_cl.h（OpenCL C 兼容层）、kernel 发射器
 runtime/host/   主机侧 OpenCL 运行时 simtcl.c（"驱动"）、CL/cl.h、镜像加载、simt-run
@@ -151,18 +151,20 @@ docs/           架构说明、统计量含义、OpenCL 支持范围
 
 ## 依赖
 
-- 随项目带着：Verilator 5.051（`toolchain/verilator/`）。**系统自带的 Verilator 5.032 编不了这份 RTL**
-  （内部错误），所以构建脚本固定用项目里这一份；要换用别的，设 `SIMT_VERILATOR`。
+- 随项目带着：Verilator 5.051（`toolchain/verilator/`，两个 `verilator_bin` 包装脚本改成了相对路径，其余未动）。
+  **系统自带的 Verilator 5.032 编不了这份 RTL**（内部错误），所以构建脚本固定用项目里这一份；
+  要换用别的，设 `SIMT_VERILATOR`。
 - 需要系统提供：`riscv64-unknown-elf-gcc`（含 rv32if/ilp32f 的 libgcc；换前缀用 `SIMT_RISCV_PREFIX`）、
   `g++`、`make`、`python3`（工具链本身只用标准库）。
 - Python 实验需要 numpy，PyTorch 实验需要 torch：`make py-env` / `make py-env-torch` 用 `uv` 装进 `.venv/`。
   `uv` 不在 PATH 上时，在（不入库的）`local.mk` 里写一行 `UV := /path/to/uv`。
 
-## 与源项目的关系、已知限制
+## 来源、已知限制
 
-RTL 和参考工具来自研究仓库 DU-Research-DLP-Cores 的 GPU SIMT 核，细节、提交号和逐文件校验和见
-[PROVENANCE.md](PROVENANCE.md)。本项目对上游 RTL 只做了一处功能性改动（三个文件，新增 58 行、改动 6 行，见 `rtl/simt-lab.patch`）：
-加入 custom-2 用户算子指令。除此之外 `rtl/GPU-RTL`、`rtl/rtl-common` 与上游逐字节相同。
+`rtl/` 里的 SIMT 核和 `reference/` 里的参考工具拷贝自研究仓库 DU-Research-DLP-Cores；`rtl/third_party/`
+（Berkeley HardFloat、FP32 exp）各自带着许可证。本项目从这份拷贝独立发展，不跟踪源项目。
+在核里加入的唯一功能是 custom-2 用户算子指令：`GpuTypes.sv`、`GpuDecoder.sv`、`GpuFpBackend.sv` 三个文件里
+以 `SIMT-LAB:` 注释标出的几处，加上 `rtl/ops/`（`grep -rn 'SIMT-LAB:' rtl` 可以全部列出）。
 
 诚实的边界：
 
