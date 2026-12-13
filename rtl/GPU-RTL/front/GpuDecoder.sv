@@ -197,6 +197,22 @@ module Gpu_decoder #(
                 dec_r.read_x_rs1 = dec_r.legal;
             end
 
+            // SIMT-LAB: custom-2, R4 format: rd = op<slot>(rs1, rs2, rs3) on FP registers, with the
+            // operator slot in instr[26:25] (rtl/ops/SimtUserOpLane.sv).  It is an ordinary FP request
+            // for the rest of the core (operand collection, scoreboards, write-back) with its own
+            // operation code; the slot rides in the rounding-mode field, which these operators
+            // do not use.
+            7'b1011011: begin
+                dec_r.legal      = (funct3 == 3'b000);
+                dec_r.fp_req     = dec_r.legal;
+                dec_r.write_f    = dec_r.legal;
+                dec_r.fp_op      = GPU_FP_OP_USER;
+                dec_r.fp_rm      = {1'b0, instr[26:25]};
+                dec_r.read_f_rs1 = dec_r.legal;
+                dec_r.read_f_rs2 = dec_r.legal;
+                dec_r.read_f_rs3 = dec_r.legal;
+            end
+
             7'b1110011: begin // SYSTEM / Zicsr mhartid
                 if (funct3 == 3'b000) begin
                     dec_r.legal = (instr == 32'h0000_0073) ||

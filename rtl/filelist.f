@@ -35,6 +35,11 @@ rtl/RVV-RTL/exe/fp/RvvFpSharedFma.sv
 rtl/RVV-RTL/exe/fp/RvvFpExpApprox.sv
 rtl/GPU-RTL/exe/fp/GpuFpHelper.sv
 rtl/GPU-RTL/exe/fp/GpuFpConvertBackend.sv
+rtl/ops/OpClamp.sv
+rtl/ops/OpLeakyRelu.sv
+rtl/ops/OpSigmoid.sv
+rtl/ops/OpUser3.sv
+rtl/ops/SimtUserOpLane.sv
 rtl/GPU-RTL/exe/fp/GpuFpBackend.sv
 rtl/GPU-RTL/exe/fp/GpuFp64Engine.sv
 rtl/GPU-RTL/exe/fp/GpuFp64DivSqrtPool.sv

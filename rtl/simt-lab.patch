@@ -1,0 +1,145 @@
+--- upstream/GPU-RTL/common/GpuTypes.sv	2026-11-28 20:02:27.982726974 +0900
++++ simt-lab/rtl/GPU-RTL/common/GpuTypes.sv	2026-12-13 16:37:01.882511750 +0900
+@@ -28,6 +28,8 @@
+ localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FMSUB = 4'd8;
+ localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FNMSUB = 4'd9;
+ localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FNMADD = 4'd10;
++// SIMT-LAB: a user hardware operator (custom-2, rtl/ops/SimtUserOpLane.sv); the slot is in fp_rm.
++localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_USER = 4'd11;
+ 
+ localparam logic [1:0] GPU_MEM_BYTE = 2'd0;
+ localparam logic [1:0] GPU_MEM_HALF = 2'd1;
+--- upstream/GPU-RTL/front/GpuDecoder.sv	2026-11-14 20:45:12.220248511 +0900
++++ simt-lab/rtl/GPU-RTL/front/GpuDecoder.sv	2026-12-13 16:37:01.882631659 +0900
+@@ -197,6 +197,22 @@
+                 dec_r.read_x_rs1 = dec_r.legal;
+             end
+ 
++            // SIMT-LAB: custom-2, R4 format: rd = op<slot>(rs1, rs2, rs3) on FP registers, with the
++            // operator slot in instr[26:25] (rtl/ops/SimtUserOpLane.sv).  It is an ordinary FP request
++            // for the rest of the core (operand collection, scoreboards, write-back) with its own
++            // operation code; the slot rides in the rounding-mode field, which these operators
++            // do not use.
++            7'b1011011: begin
++                dec_r.legal      = (funct3 == 3'b000);
++                dec_r.fp_req     = dec_r.legal;
++                dec_r.write_f    = dec_r.legal;
++                dec_r.fp_op      = GPU_FP_OP_USER;
++                dec_r.fp_rm      = {1'b0, instr[26:25]};
++                dec_r.read_f_rs1 = dec_r.legal;
++                dec_r.read_f_rs2 = dec_r.legal;
++                dec_r.read_f_rs3 = dec_r.legal;
++            end
++
+             7'b1110011: begin // SYSTEM / Zicsr mhartid
+                 if (funct3 == 3'b000) begin
+                     dec_r.legal = (instr == 32'h0000_0073) ||
+--- upstream/GPU-RTL/exe/fp/GpuFpBackend.sv	2026-12-01 02:04:15.606279616 +0900
++++ simt-lab/rtl/GPU-RTL/exe/fp/GpuFpBackend.sv	2026-12-13 16:37:01.883403674 +0900
+@@ -76,6 +76,7 @@
+     logic req_is_fma;
+     logic req_is_exp;
+     logic req_is_iter;
++    logic req_is_user;         // SIMT-LAB: a user operator; it shares the DIV/SQRT (iteration) context
+     logic req_is_supported;
+     logic req_fire;
+     logic rsp_fire;
+@@ -87,6 +88,15 @@
+     logic [LANES-1:0] arch_rsp_valid;
+     logic [LANES-1:0] iter_rsp_valid;
+     logic [LANES-1:0] exp_rsp_valid;
++    // SIMT-LAB: the lanes' user-operator slots, and the DIV/SQRT units' own results (iter_rsp_* is
++    // now whichever of the two answered: only one variable-latency request is in flight at a time).
++    logic [LANES-1:0] user_ready;
++    logic [LANES-1:0] user_rsp_valid;
++    logic [31:0] user_rsp_result [0:LANES-1];
++    logic [4:0] user_rsp_fflags [0:LANES-1];
++    logic [LANES-1:0] div_rsp_valid;
++    logic [31:0] div_rsp_result [0:LANES-1];
++    logic [4:0] div_rsp_fflags [0:LANES-1];
+     logic [31:0] arch_rsp_result [0:LANES-1];
+     logic [31:0] iter_rsp_result [0:LANES-1];
+     logic [31:0] exp_rsp_result [0:LANES-1];
+@@ -144,6 +154,7 @@
+         req_is_fma = 1'b0;
+         req_is_exp = 1'b0;
+         req_is_iter = 1'b0;
++        req_is_user = 1'b0;
+         req_is_supported = 1'b1;
+         rvv_arch_op = RVV_FP_OP_NONE;
+ 
+@@ -179,6 +190,11 @@
+             end
+             GPU_FP_OP_FDIV,
+             GPU_FP_OP_FSQRT: req_is_iter = 1'b1;
++            // SIMT-LAB: variable latency, like DIV/SQRT: the request keeps its slice to itself.
++            GPU_FP_OP_USER: begin
++                req_is_iter = 1'b1;
++                req_is_user = 1'b1;
++            end
+             default: req_is_supported = 1'b0;
+         endcase
+     end
+@@ -188,7 +204,7 @@
+     always_comb begin
+         all_active_shared_ready = 1'b1;
+         for (int lane = 0; lane < LANES; lane++) begin
+-            if (i_active_mask[lane] && !shared_req_ready[lane]) begin
++            if (i_active_mask[lane] && !(req_is_user ? user_ready[lane] : shared_req_ready[lane])) begin
+                 all_active_shared_ready = 1'b0;
+             end
+         end
+@@ -249,7 +265,7 @@
+                 .i_arch_op      (rvv_arch_op),
+                 .i_arch_rm      (Common_fp_config::COMMON_FP_SEMANTICS==2 ?
+                     i_lane_rm[lane_gen*3 +: 3] : effective_rm),
+-                .i_iter_valid   (req_fire && i_active_mask[lane_gen] && req_is_iter),
++                .i_iter_valid   (req_fire && i_active_mask[lane_gen] && req_is_iter && !req_is_user),
+                 .i_iter_sqrt    (i_op == GPU_FP_OP_FSQRT),
+                 .i_iter_lhs     (i_src1[(lane_gen*32) +: 32]),
+                 .i_iter_rhs     (i_src2[(lane_gen*32) +: 32]),
+@@ -263,12 +279,32 @@
+                 .o_arch_valid   (arch_rsp_valid[lane_gen]),
+                 .o_arch_result  (arch_rsp_result[lane_gen]),
+                 .o_arch_fflags  (arch_rsp_fflags[lane_gen]),
+-                .o_iter_valid   (iter_rsp_valid[lane_gen]),
++                .o_iter_valid   (div_rsp_valid[lane_gen]),
+                 // The iteration context below takes every lane result at once.
+                 .i_iter_ready   (1'b1),
+-                .o_iter_result  (iter_rsp_result[lane_gen]),
+-                .o_iter_fflags  (iter_rsp_fflags[lane_gen])
++                .o_iter_result  (div_rsp_result[lane_gen]),
++                .o_iter_fflags  (div_rsp_fflags[lane_gen])
++            );
++
++            // SIMT-LAB: this lane's user-operator slot (rtl/ops).  i_rm carries the slot number.
++            Simt_userOpLane u_user_op (
++                .i_clk    (i_clk),
++                .i_rst_n  (i_rst_n),
++                .i_valid  (req_fire && i_active_mask[lane_gen] && req_is_user),
++                .i_slot   (i_rm[1:0]),
++                .i_a      (i_src1[(lane_gen*32) +: 32]),
++                .i_b      (i_src2[(lane_gen*32) +: 32]),
++                .i_c      (i_src3[(lane_gen*32) +: 32]),
++                .o_ready  (user_ready[lane_gen]),
++                .o_valid  (user_rsp_valid[lane_gen]),
++                .o_result (user_rsp_result[lane_gen]),
++                .o_fflags (user_rsp_fflags[lane_gen])
+             );
++            assign iter_rsp_valid[lane_gen]  = div_rsp_valid[lane_gen] || user_rsp_valid[lane_gen];
++            assign iter_rsp_result[lane_gen] = user_rsp_valid[lane_gen] ? user_rsp_result[lane_gen]
++                                                                         : div_rsp_result[lane_gen];
++            assign iter_rsp_fflags[lane_gen] = user_rsp_valid[lane_gen] ? user_rsp_fflags[lane_gen]
++                                                                         : div_rsp_fflags[lane_gen];
+ 
+             Rvv_fpExpApprox #(
+                 .PIPE_STAGES(6)
+@@ -452,7 +488,7 @@
+     end
+ 
+     assign o_busy = (outstanding_count_q != '0) || iter_active_q ||
+-        (|shared_busy);
++        (|shared_busy) || !(&user_ready);
+ 
+ `ifndef SYNTHESIS
+     // Simulation check: the responses of every slice leave in the order of its requests (destination

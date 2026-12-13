@@ -28,6 +28,8 @@ localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FSQRT = 4'd7;
 localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FMSUB = 4'd8;
 localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FNMSUB = 4'd9;
 localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_FNMADD = 4'd10;
+// SIMT-LAB: a user hardware operator (custom-2, rtl/ops/SimtUserOpLane.sv); the slot is in fp_rm.
+localparam logic [GPU_FP_OP_W-1:0] GPU_FP_OP_USER = 4'd11;
 
 localparam logic [1:0] GPU_MEM_BYTE = 2'd0;
 localparam logic [1:0] GPU_MEM_HALF = 2'd1;
