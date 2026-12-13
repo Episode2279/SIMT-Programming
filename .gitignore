@@ -1,0 +1,11 @@
+# generated
+build/
+# machine-specific make settings
+local.mk
+.venv/
+__pycache__/
+*.pyc
+# lab host binaries
+labs/lab2_opencl_c/host
+labs/lab2_opencl_c/solution/host
+labs/lab2_opencl_c/solution/dot_host

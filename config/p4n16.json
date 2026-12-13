@@ -1,0 +1,10 @@
+{
+  "description": "默认配置：1 个 partition（4 条物理 lane），16 个线程 = 2 个 warp × 8 线程（每个 warp 2 个 slice）。",
+  "partitions": 1,
+  "slices_per_partition": 4,
+  "warp_slices": 2,
+  "mem_latency": 1,
+  "data_bytes": 1048576,
+  "stack_bytes": 1024,
+  "params": {}
+}

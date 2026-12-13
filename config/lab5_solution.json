@@ -1,0 +1,13 @@
+{
+  "description": "lab5 的参考解配置：p4n16 加上：算子插槽 3 = 融合乘加 ReLU（labs/lab5_hardware_op/solution/OpUser3.sv）。",
+  "partitions": 1,
+  "slices_per_partition": 4,
+  "warp_slices": 2,
+  "mem_latency": 1,
+  "data_bytes": 1048576,
+  "stack_bytes": 1024,
+  "rtl_overrides": {
+    "rtl/ops/OpUser3.sv": "labs/lab5_hardware_op/solution/OpUser3.sv"
+  },
+  "params": {}
+}

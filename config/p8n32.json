@@ -1,0 +1,10 @@
+{
+  "description": "两个 partition（8 条物理 lane），32 个线程 = 4 个 warp × 8 线程。用来观察加宽硬件后的伸缩性。",
+  "partitions": 2,
+  "slices_per_partition": 4,
+  "warp_slices": 2,
+  "mem_latency": 1,
+  "data_bytes": 1048576,
+  "stack_bytes": 1024,
+  "params": {}
+}

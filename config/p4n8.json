@@ -1,0 +1,10 @@
+{
+  "description": "最小配置：4 条 lane，8 个线程 = 1 个 warp × 8 线程。波形最容易看懂，适合 lab1。",
+  "partitions": 1,
+  "slices_per_partition": 2,
+  "warp_slices": 2,
+  "mem_latency": 1,
+  "data_bytes": 1048576,
+  "stack_bytes": 1024,
+  "params": {}
+}

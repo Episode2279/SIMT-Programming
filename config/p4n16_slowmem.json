@@ -1,0 +1,10 @@
+{
+  "description": "和 p4n16 相同的核，但主存延迟 50 拍（源研究项目的默认存储条件）。用来体会访存延迟对 SIMT 的影响。",
+  "partitions": 1,
+  "slices_per_partition": 4,
+  "warp_slices": 2,
+  "mem_latency": 50,
+  "data_bytes": 1048576,
+  "stack_bytes": 1024,
+  "params": {}
+}

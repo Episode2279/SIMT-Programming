@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# simtpy -- run a Python script with the project's packages (python/) and environment (.venv).
+#   toolchain/simtpy examples/python/saxpy.py
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python="$root/.venv/bin/python"
+if [ ! -x "$python" ]; then
+    echo "simtpy: no Python environment yet -- run 'make py-env' (numpy) or 'make py-env-torch'" >&2
+    exit 1
+fi
+export SIMT_HOME="$root"
+export PYTHONPATH="$root/python${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+exec "$python" "$@"
