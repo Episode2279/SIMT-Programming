@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-10-15",
+  "policy": "Independent workload-runtime source copies, not symlinks. Original test files remain untouched. New workload builds use only the local paths. Hashes record this initial snapshot; future deliberate runtime edits need their own equivalence qualification.",
+  "files": [
+    {
+      "origin_path": "tests/assumption1/scaling_start.s",
+      "origin_sha256": "b22946f38915ed897efee1ce644f78e9134b785ce708a180e68eac3c9502a3f3",
+      "local_path": "workloads/runtime/startup.s",
+      "local_sha256": "b22946f38915ed897efee1ce644f78e9134b785ce708a180e68eac3c9502a3f3",
+      "transformation": "none"
+    },
+    {
+      "origin_path": "tests/link.ld",
+      "origin_sha256": "3d900983eded111b8fe7f858859f8bfa5709457bab210b2d02e40d5d91b8a680",
+      "local_path": "workloads/runtime/link.ld",
+      "local_sha256": "3d900983eded111b8fe7f858859f8bfa5709457bab210b2d02e40d5d91b8a680",
+      "transformation": "CRLF normalized to LF; no linker-script semantics changed One main memory: the 64 KiB code region at 0 and the 64 KiB data region at 0x10000 (host words at 0x1ffe0..0x1ffff), as the original."
+    },
+    {
+      "origin_path": "tests/dlpbench/gpu_simt.h",
+      "origin_sha256": "3cb367071e45e9d529d3b26802ec5b2619bf2492c0f533d20d2f621cd22f6540",
+      "local_path": "workloads/runtime/include/gpu_simt.h",
+      "local_sha256": "1db33c9dc6b372d0c5e2bb4fde57b6355c9f0515a7dde9c4e0b4a283f7176fa7",
+      "transformation": "Comments only: the collective contract of docs/conventions.md 6.2 (the sum rounds to nearest-even and accrues the flags of the reduction, the max raises NV for an sNaN in each participant), as the original; the preprocessed source and every image are unchanged."
+    },
+    {
+      "origin_path": "tests/bin2words.py",
+      "origin_sha256": "8a6b44df02ee09275da7d1829b2a039c1dabce84847f62eff018514ee56a3390",
+      "local_path": "workloads/runtime/bin2words.py",
+      "local_sha256": "8a6b44df02ee09275da7d1829b2a039c1dabce84847f62eff018514ee56a3390",
+      "transformation": "none"
+    },
+    {
+      "origin_path": "tests/assumption1/external_sim.cpp",
+      "origin_sha256": "76b6b694c75afb15c70a50eb4203806cc2f4c1c62f183f5342770aa186ef2eba",
+      "local_path": "workloads/runtime/external_sim.cpp",
+      "local_sha256": "1a42dd834c5f88ad64e54aa0a63c3571f903913b5449b0afa4af657395265c56",
+      "transformation": "2026-10-19: configurable Harvard capacities and instruction address width, checked marker bounds; default remains 64 KiB/16-bit byte addresses. Legacy original unchanged. 2026-11-11: passive GPU issue and divergence observer (gpu_issue_observer.hpp) for the partitioned GPU top; other cores unchanged. 2026-11-15: the 13 scratchpad counters of the RVV core on the TCDM (RVV_DSIDE=3); other configurations unchanged. 2026-11-16: the same counters of the GPU core on the TCDM (GPU_DSIDE=3). 2026-11-21: the external data-side bytes of the window (ext_bytes_counter.hpp, built with COMMON_EXT_BYTES_DPI), as the original; unchanged without the define. One main-memory array (MAIN_BYTES; instruction and data port of the same array, INSN_ADDR_BITS), as the original, and the +MAIN_MEMORY_MUTANT fault injection of the main-memory checks. The counters of [measure] are named from rtl-common/measure/counter_sets.hpp by the counter sets the core reports in o_measure_layout (no build flag selects names); the original's copy in tests/assumption1 was removed, as nothing built it. The harness also reports peak_<name> of the level counters of counter_sets.hpp (the largest one-cycle increment over the kernel window, sampled every window cycle by counter_sets::Peaks); every other output field is unchanged."
+    },
+    {
+      "origin_path": "tests/assumption1/rf_stage1_adapters.hpp",
+      "origin_sha256": "4c306bf0800fd68f9fc6ea6e91b06444f307c29326fb5e2702f55876b09eba1b",
+      "local_path": "workloads/runtime/rf_stage1_adapters.hpp",
+      "local_sha256": "4c306bf0800fd68f9fc6ea6e91b06444f307c29326fb5e2702f55876b09eba1b",
+      "transformation": "none"
+    },
+    {
+      "origin_path": "tests/assumption1/passive_lsu_audit.h",
+      "origin_sha256": "ebe11106cf56bcb1886d0bf4bcf4496b364db2f50f9f33a888518ccdce1b0219",
+      "local_path": "workloads/runtime/passive_lsu_audit.h",
+      "local_sha256": "ebe11106cf56bcb1886d0bf4bcf4496b364db2f50f9f33a888518ccdce1b0219",
+      "transformation": "none Stack and host-word classes at the addresses of the one main memory (data region at 0x10000), as the original."
+    },
+    {
+      "origin_path": "tests/assumption1/rf_stage1_common.hpp",
+      "origin_sha256": "c27d06ae0e6be61e9e36583530900a7af1892d7047a6151466a314b2831abdc8",
+      "local_path": "workloads/runtime/rf_stage1_common.hpp",
+      "local_sha256": "c27d06ae0e6be61e9e36583530900a7af1892d7047a6151466a314b2831abdc8",
+      "transformation": "none"
+    },
+    {
+      "origin_path": "tests/assumption1/rf_stage1_rvv.hpp",
+      "origin_sha256": "c20898c7804d909ce4925b60bd34e85881de090c049d5986a95fb6acb4fa3ac8",
+      "local_path": "workloads/runtime/rf_stage1_rvv.hpp",
+      "local_sha256": "c20898c7804d909ce4925b60bd34e85881de090c049d5986a95fb6acb4fa3ac8",
+      "transformation": "none"
+    },
+    {
+      "origin_path": "tests/assumption1/rf_stage1_observer.hpp",
+      "origin_sha256": "1025ffaf54d946f2cfe304de64587cf4b160256bfb2b61ba59177c82d1679234",
+      "local_path": "workloads/runtime/rf_stage1_observer.hpp",
+      "local_sha256": "1025ffaf54d946f2cfe304de64587cf4b160256bfb2b61ba59177c82d1679234",
+      "transformation": "none"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
++incdir+third_party/hardfloat/source
++incdir+third_party/hardfloat/source/RISCV
+third_party/hardfloat/source/HardFloat_primitives.v
+third_party/hardfloat/source/HardFloat_rawFN.v
+third_party/hardfloat/source/RISCV/HardFloat_specialize.v
+third_party/hardfloat/source/isSigNaNRecFN.v
+third_party/hardfloat/source/fNToRecFN.v
+third_party/hardfloat/source/recFNToFN.v
+third_party/hardfloat/source/mulAddRecFN.v
+third_party/hardfloat/source/divSqrtRecFN_small.v
+third_party/hardfloat/source/compareRecFN.v
+third_party/hardfloat/source/iNToRecFN.v
+third_party/hardfloat/source/recFNToIN.v
+third_party/hardfloat/source/recFNToRecFN.v
