@@ -12,10 +12,10 @@ SIMT-Programming 是一个**教学项目**：最底下是一颗 SystemVerilog �
 - 用户用中文交流；讲义、README、docs 都是中文，代码注释和提交信息是英文。保持这个分工。
 - **git 由 agent 负责**：直接提交到 `main`，仓库只保留 `main` 一个分支，不另开分支、不开 PR。
   提交信息末尾按会话给出的 attribution 加 trailer。
-- **推送**：远端是 `origin`（GitHub，HTTPS）。到目前为止 agent 会话里没有可用的 GitHub 凭据
-  （`git push` 报 "could not read Username"），每次都是用户在自己的终端执行 `git push origin main`。
-  先试一次普通的 `git push origin main`；失败就告诉用户有几个提交待推，**不要**去找别的凭据通道
-  （借用其它 VS Code 会话的 socket 之类的做法被权限系统拒绝过）。
+- **推送**：远端 `origin` 走 SSH，提交后直接 `git push origin main`。这台服务器上访问 GitHub 用的是一把
+  agent 会话公用的专用密钥（由 `~/.ssh/config` 的 `Host github.com` 指定，账号级权限）。
+  它能推用户名下的所有仓库，所以只推用户让你推的仓库和分支，不要强推。
+  推送失败时先 `ssh -T git@github.com` 看认证；认证不过就告诉用户，**不要**去找别的凭据通道。
 - **用户自己在做实验**。`labs/labN_*/` 顶层的起始文件（如 `lab1_bare_metal/dot.c`）里出现未提交的改动时，
   那是用户的练习答案：不要提交、不要还原、不要替他把 TODO 填完，除非他要求。参考解在各实验的 `solution/` 里。
 - 项目从源研究仓库（`~/Desktop/working/DU-Research-DLP-Cores`）拷贝后**独立发展，不跟踪上游**；
@@ -106,6 +106,6 @@ make info          # 当前配置的地址映射和 Verilator 参数
 ## 当前状态（2026-12-19）
 
 - 功能完整：lab0 导览加六个实验（lab1–lab6）的讲义、起始代码、参考解都在；23 个回归测试在全部配置上通过。
-- 本地 `main` 可能领先 `origin/main`（等用户推送），开工先看 `git status -sb`。
+- 开工先看 `git status -sb`：`main` 应与 `origin/main` 一致，工作区里可能有用户未提交的实验改动。
 - 没有排期中的开发任务。可以考虑但用户没有要求的方向：TensorFlow 前端（目前只有 PyTorch）、
   更多 `oplib` 算子、给算子接口加整数寄存器版本。做之前先问用户。
